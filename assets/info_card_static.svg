@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="450" viewBox="0 0 490 450" role="img" aria-labelledby="title desc">
+  <title id="title">SauravVenu Neofetch Developer Info Card</title>
+  <desc id="desc">Neofetch-style developer information card for SauravVenu: AI/ML and Full-Stack Developer, B.Tech CSE (AI &amp; ML) at SRM Institute of Science and Technology, tech stack, RetinaGuard, and CareerLens.</desc>
+  <style>
+    .line {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.4px;
+    }
+    .header { fill: #39d353; font-weight: 700; font-size: 13.5px; }
+    .section { fill: #58a6ff; font-weight: 700; font-size: 11px; letter-spacing: 0.8px; }
+    .key { fill: #39d353; font-weight: 700; }
+    .val { fill: #e6edf3; }
+    .muted { fill: #6e7681; }
+    .link { fill: #58a6ff; font-size: 10.2px; }
+    .chrome-title {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      fill: #8b949e;
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="489" height="449" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="16" cy="14" r="3.8" fill="#ff5f56"/>
+  <circle cx="29" cy="14" r="3.8" fill="#ffbd2e"/>
+  <circle cx="42" cy="14" r="3.8" fill="#27c93f"/>
+  <text x="245.0" y="17" text-anchor="middle" class="chrome-title">neofetch --user SauravVenu</text>
+  <line x1="1" y1="24" x2="489" y2="24" stroke="#21262d" stroke-width="1"/>
+  <text x="22" y="48.0" class="line header">SauravVenu@github</text>
+  <text x="22" y="67.2" class="line muted">─────────────────────────────────────────────</text>
+  <text x="22" y="86.4" class="line"><tspan class="key">Role:</tspan> <tspan class="val">AI/ML &amp; Full-Stack Developer</tspan></text>
+  <text x="22" y="105.6" class="line"><tspan class="key">Education:</tspan> <tspan class="val">B.Tech CSE (AI &amp; ML), SRM IST</tspan></text>
+  <text x="22" y="124.8" class="line"><tspan class="key">Graduation:</tspan> <tspan class="val">Expected 2028</tspan></text>
+  <text x="22" y="144.0" class="line"><tspan class="key">Location:</tspan> <tspan class="val">Kerala, India</tspan></text>
+  <text x="22" y="182.4" class="line section">TECH STACK</text>
+  <text x="22" y="201.6" class="line"><tspan class="key">Languages:</tspan> <tspan class="val">Python, C++, JavaScript, TypeScript</tspan></text>
+  <text x="22" y="220.8" class="line"><tspan class="key">Web:</tspan> <tspan class="val">React, Next.js, FastAPI</tspan></text>
+  <text x="22" y="240.0" class="line"><tspan class="key">AI / ML:</tspan> <tspan class="val">PyTorch, TensorFlow, OpenCV</tspan></text>
+  <text x="22" y="259.2" class="line"><tspan class="key">Data / Ops:</tspan> <tspan class="val">PostgreSQL, Supabase, Firebase, Git, Docker</tspan></text>
+  <text x="22" y="297.6" class="line section">FEATURED PROJECTS</text>
+  <text x="22" y="316.8" class="line"><tspan class="key">RetinaGuard:</tspan> <tspan class="val">Explainable diabetic retinopathy screening</tspan></text>
+  <text x="22" y="336.0" class="line"><tspan class="key">CareerLens:</tspan> <tspan class="val">AI career discovery &amp; mentorship</tspan></text>
+  <text x="22" y="355.2" class="line"><tspan class="key">NeuroAssist:</tspan> <tspan class="val">AI stroke triage &amp; CT classification</tspan></text>
+  <text x="22" y="374.4" class="line"><tspan class="key">KRISHISEV:</tspan> <tspan class="val">Crop disease detection (CV &amp; ML)</tspan></text>
+  <text x="22" y="393.6" class="line"><tspan class="key">AgendaCraft:</tspan> <tspan class="val">AI-powered meeting agenda generator</tspan></text>
+  <rect x="22" y="420" width="20" height="12" rx="2" fill="#161b22" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="46" y="420" width="20" height="12" rx="2" fill="#f85149" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="70" y="420" width="20" height="12" rx="2" fill="#39d353" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="94" y="420" width="20" height="12" rx="2" fill="#d29922" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="118" y="420" width="20" height="12" rx="2" fill="#58a6ff" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="142" y="420" width="20" height="12" rx="2" fill="#bc8cff" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="166" y="420" width="20" height="12" rx="2" fill="#39c5cf" stroke="#30363d" stroke-width="0.6"/>
+  <rect x="190" y="420" width="20" height="12" rx="2" fill="#e6edf3" stroke="#30363d" stroke-width="0.6"/>
+</svg>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="450" viewBox="0 0 370 450" role="img" aria-labelledby="title desc">
+  <title id="title">SauravVenu Animated ASCII Portrait</title>
+  <desc id="desc">Monochrome 82x48 ASCII art portrait of Saurav rendered row-by-row on a dark terminal.</desc>
+  <style>
+    .ascii-row {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6.9px;
+      fill: #e6edf3;
+    }
+    .chrome-title {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      fill: #8b949e;
+    }
+    @keyframes revealRow {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes cursorScan {
+      0% { transform: translateY(0px); opacity: 1; }
+      96% { transform: translateY(394.8px); opacity: 1; }
+      100% { transform: translateY(394.8px); opacity: 0; }
+    }
+    .anim-row {
+      opacity: 0;
+      animation: revealRow 0.08s linear forwards;
+    }
+    .scan-cursor {
+      animation: cursorScan 2.40s steps(48, end) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-row { opacity: 1 !important; animation: none !important; }
+      .scan-cursor { display: none !important; animation: none !important; }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="369" height="449" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="16" cy="14" r="3.8" fill="#ff5f56"/>
+  <circle cx="29" cy="14" r="3.8" fill="#ffbd2e"/>
+  <circle cx="42" cy="14" r="3.8" fill="#27c93f"/>
+  <text x="185.0" y="17" text-anchor="middle" class="chrome-title">portrait.ascii</text>
+  <line x1="1" y1="24" x2="369" y2="24" stroke="#21262d" stroke-width="1"/>
+  <text x="14" y="38.0" class="ascii-row anim-row" style="animation-delay:0.000s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="46.4" class="ascii-row anim-row" style="animation-delay:0.050s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="54.8" class="ascii-row anim-row" style="animation-delay:0.100s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="63.2" class="ascii-row anim-row" style="animation-delay:0.150s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="71.6" class="ascii-row anim-row" style="animation-delay:0.200s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="80.0" class="ascii-row anim-row" style="animation-delay:0.250s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="88.4" class="ascii-row anim-row" style="animation-delay:0.300s" xml:space="preserve">                         ..  .::-::.                                              </text>
+  <text x="14" y="96.8" class="ascii-row anim-row" style="animation-delay:0.350s" xml:space="preserve">                      .:+**==++++**+=-=-:                                         </text>
+  <text x="14" y="105.2" class="ascii-row anim-row" style="animation-delay:0.400s" xml:space="preserve">                   ...=**+++++**+++*++*++-:.                                      </text>
+  <text x="14" y="113.6" class="ascii-row anim-row" style="animation-delay:0.450s" xml:space="preserve">                  .==-+*+- :-==-=---=-======-.                                    </text>
+  <text x="14" y="122.0" class="ascii-row anim-row" style="animation-delay:0.500s" xml:space="preserve">               ..:-===-::..::. .::..-:.::::-=-.                                   </text>
+  <text x="14" y="130.4" class="ascii-row anim-row" style="animation-delay:0.550s" xml:space="preserve">             .--::--::..-===-...:......:. .::-:                                   </text>
+  <text x="14" y="138.8" class="ascii-row anim-row" style="animation-delay:0.600s" xml:space="preserve">            .=-:...:::...:.:. ::-:......... .::.                                  </text>
+  <text x="14" y="147.2" class="ascii-row anim-row" style="animation-delay:0.650s" xml:space="preserve">            :=::.....:..::---:-----=--:. ..  :::                                  </text>
+  <text x="14" y="155.6" class="ascii-row anim-row" style="animation-delay:0.700s" xml:space="preserve">            --::.  :--=++*++===++*####*=::. ::::                                  </text>
+  <text x="14" y="164.0" class="ascii-row anim-row" style="animation-delay:0.750s" xml:space="preserve">            :---: .:=**#####***###%%%###*+-:.::.                                  </text>
+  <text x="14" y="172.4" class="ascii-row anim-row" style="animation-delay:0.800s" xml:space="preserve">             ..::.:==+##%%@@@@%%%%@@@%#**+--:.                                    </text>
+  <text x="14" y="180.8" class="ascii-row anim-row" style="animation-delay:0.850s" xml:space="preserve">                 .:-=*#******#%%%#*+=++++*=:.                                     </text>
+  <text x="14" y="189.2" class="ascii-row anim-row" style="animation-delay:0.900s" xml:space="preserve">                  .-*%*+++=-:-+**=-:-==+=++::                                     </text>
+  <text x="14" y="197.6" class="ascii-row anim-row" style="animation-delay:0.950s" xml:space="preserve">                .:::+#*+---===+#%++=----=+=-#+.                                   </text>
+  <text x="14" y="206.0" class="ascii-row anim-row" style="animation-delay:1.000s" xml:space="preserve">                -#%++###****##%%%%#######*+=#%-                                   </text>
+  <text x="14" y="214.4" class="ascii-row anim-row" style="animation-delay:1.050s" xml:space="preserve">                -%#++#%@@@@@@%%@@@%%%@@@%#=:*#.                                   </text>
+  <text x="14" y="222.8" class="ascii-row anim-row" style="animation-delay:1.100s" xml:space="preserve">                 +%#-+#%%@@%###*##***%%%#+--@=                                    </text>
+  <text x="14" y="231.2" class="ascii-row anim-row" style="animation-delay:1.150s" xml:space="preserve">                  #@+-**##%%%%+:==:=##%#+-:=#.                                    </text>
+  <text x="14" y="239.6" class="ascii-row anim-row" style="animation-delay:1.200s" xml:space="preserve">                  .++-=+*##*==+-=*-:--++=-:.                                      </text>
+  <text x="14" y="248.0" class="ascii-row anim-row" style="animation-delay:1.250s" xml:space="preserve">                     .==**-.:=*###*+-. -=-.                                       </text>
+  <text x="14" y="256.4" class="ascii-row anim-row" style="animation-delay:1.300s" xml:space="preserve">                      :=+*=+%%%#####%*---::                                       </text>
+  <text x="14" y="264.8" class="ascii-row anim-row" style="animation-delay:1.350s" xml:space="preserve">                      :--+++%@@#++*%%*--:-+                                       </text>
+  <text x="14" y="273.2" class="ascii-row anim-row" style="animation-delay:1.400s" xml:space="preserve">                      .*=:::+##%#*#*+:..-*+ ..                                    </text>
+  <text x="14" y="281.6" class="ascii-row anim-row" style="animation-delay:1.450s" xml:space="preserve">                     . +%*=:.::--::...:=*#*.                                      </text>
+  <text x="14" y="290.0" class="ascii-row anim-row" style="animation-delay:1.500s" xml:space="preserve">                     . :#%%#+-:....:-=*##%*::.                                    </text>
+  <text x="14" y="298.4" class="ascii-row anim-row" style="animation-delay:1.550s" xml:space="preserve">                     ..:+%####*++++=+*#%%%*::                                     </text>
+  <text x="14" y="306.8" class="ascii-row anim-row" style="animation-delay:1.600s" xml:space="preserve">                     ::--*%%##**+=++#%%%%#=-:                                     </text>
+  <text x="14" y="315.2" class="ascii-row anim-row" style="animation-delay:1.650s" xml:space="preserve">                     .:-==*%%%%####%%%%##*=-.                                     </text>
+  <text x="14" y="323.6" class="ascii-row anim-row" style="animation-delay:1.700s" xml:space="preserve">                      ::=++*#%%#####*##**=-.                                      </text>
+  <text x="14" y="332.0" class="ascii-row anim-row" style="animation-delay:1.750s" xml:space="preserve">                       .::-+##%%#####*=:.                                         </text>
+  <text x="14" y="340.4" class="ascii-row anim-row" style="animation-delay:1.800s" xml:space="preserve">                            -+%@@%@%=.                                            </text>
+  <text x="14" y="348.8" class="ascii-row anim-row" style="animation-delay:1.850s" xml:space="preserve">                              .-#@*:                                              </text>
+  <text x="14" y="357.2" class="ascii-row anim-row" style="animation-delay:1.900s" xml:space="preserve">                                 :                                                </text>
+  <text x="14" y="365.6" class="ascii-row anim-row" style="animation-delay:1.950s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="374.0" class="ascii-row anim-row" style="animation-delay:2.000s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="382.4" class="ascii-row anim-row" style="animation-delay:2.050s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="390.8" class="ascii-row anim-row" style="animation-delay:2.100s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="399.2" class="ascii-row anim-row" style="animation-delay:2.150s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="407.6" class="ascii-row anim-row" style="animation-delay:2.200s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="416.0" class="ascii-row anim-row" style="animation-delay:2.250s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="424.4" class="ascii-row anim-row" style="animation-delay:2.300s" xml:space="preserve">                                                                                  </text>
+  <text x="14" y="432.8" class="ascii-row anim-row" style="animation-delay:2.350s" xml:space="preserve">                                                                                  </text>
+  <rect x="14" y="31.5" width="5" height="7.5" rx="1" fill="#39d353" class="scan-cursor"/>
+</svg>

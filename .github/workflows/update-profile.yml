@@ -1,0 +1,56 @@
+name: Update Contribution Heatmap
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-contribution-heatmap
+  cancel-in-progress: true
+
+jobs:
+  update-contributions:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements-ci.txt'
+
+      - name: Install contribution dependencies only
+        run: pip install -r requirements-ci.txt
+
+      - name: Fetch public GitHub contributions (no token required)
+        env:
+          GITHUB_USERNAME: SauravVenu
+          PRESERVE_EXISTING: '1'
+        run: python scripts/fetch_contributions.py
+
+      - name: Render animated and static contribution heatmap SVGs
+        run: python scripts/render_heatmap_svg.py
+
+      - name: Validate contribution SVGs
+        run: |
+          python -c "import xml.etree.ElementTree as ET; ET.parse('assets/contributions.svg'); ET.parse('assets/contributions_static.svg'); print('Contribution SVGs valid.')"
+
+      - name: Commit updated contribution data and SVGs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/contributions.json assets/contributions.svg assets/contributions_static.svg
+          if git diff --cached --quiet; then
+            echo "No contribution changes to commit."
+          else
+            git commit -m "chore(contributions): update daily contribution heatmap [skip ci]"
+            git push
+          fi

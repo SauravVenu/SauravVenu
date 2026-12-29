@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SauravVenu — Local README Preview (860px)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    body.light {
+      background: #ffffff;
+      color: #1f2328;
+    }
+    .bar {
+      max-width: 860px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    button {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.active {
+      background: #238636;
+      border-color: #2ea043;
+      color: #ffffff;
+    }
+    .readme {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .heatmap {
+      width: 860px;
+      max-width: 100%;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .col-left {
+      width: 370px;
+      flex: 0 0 370px;
+    }
+    .col-right {
+      width: 490px;
+      flex: 0 0 490px;
+    }
+    .col-left img, .col-right img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .links-section {
+      margin-top: 14px;
+      text-align: center;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.9;
+    }
+    .links-row {
+      margin: 2px 0;
+    }
+    .links-label {
+      color: #39d353;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    body.light .links-label {
+      color: #1a7f37;
+    }
+    .links-section a {
+      color: #58a6ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    body.light .links-section a {
+      color: #0969da;
+    }
+    .links-section a:hover {
+      text-decoration: underline;
+    }
+    .links-sep {
+      color: #6e7681;
+      margin: 0 5px;
+    }
+    .links-plain {
+      color: #8b949e;
+    }
+    body.light .links-plain {
+      color: #57606a;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="btn-anim" class="active" onclick="setMode('anim')">Animated</button>
+    <button id="btn-stat" onclick="setMode('stat')">Static</button>
+    <button id="btn-dark" class="active" onclick="setTheme('dark')">GitHub Dark</button>
+    <button id="btn-light" onclick="setTheme('light')">GitHub Light</button>
+  </div>
+  <main class="readme">
+    <img id="img-contrib" class="heatmap" src="/assets/contributions.svg" alt="Contribution heatmap" />
+    <div class="row">
+      <div class="col-left">
+        <img id="img-ascii" src="/assets/ascii_portrait.svg" alt="ASCII portrait" />
+      </div>
+      <div class="col-right">
+        <img id="img-info" src="/assets/info_card.svg" alt="Neofetch info card" />
+      </div>
+    </div>
+    <section class="links-section" aria-label="Social profiles and project repositories">
+      <div class="links-row">
+        <span class="links-label">links:</span>
+        <a href="https://github.com/SauravVenu" target="_blank" rel="noreferrer">GitHub</a>
+        <span class="links-sep">·</span>
+        <a href="https://www.linkedin.com/in/saurav-venu-146b68337/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <span class="links-sep">·</span>
+        <a href="https://www.hackerrank.com/profile/souravv2006" target="_blank" rel="noreferrer">HackerRank</a>
+        <span class="links-sep">·</span>
+        <a href="https://leetcode.com/u/Saurav_Venu15/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+      <div class="links-row">
+        <span class="links-label">projects:</span>
+        <a href="https://github.com/SauravVenu/RetinaGuard" target="_blank" rel="noreferrer">RetinaGuard</a>
+        <span class="links-sep">·</span>
+        <a href="https://github.com/SauravVenu/CareerLens" target="_blank" rel="noreferrer">CareerLens</a>
+        <span class="links-sep">·</span>
+        <a href="https://github.com/SauravVenu/NeuroAssist" target="_blank" rel="noreferrer">NeuroAssist</a>
+        <span class="links-sep">·</span>
+        <a href="https://github.com/SauravVenu/Crop-Disease-Detection-System" target="_blank" rel="noreferrer">KRISHISEV — Crop Disease Detection</a>
+        <span class="links-sep">·</span>
+        <a href="https://github.com/SauravVenu/AgendaCraft" target="_blank" rel="noreferrer">AgendaCraft</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    function setMode(mode) {
+      const s = mode === 'stat' ? '_static' : '';
+      const q = '?t=' + Date.now();
+      document.getElementById('img-contrib').src = `/assets/contributions${s}.svg${q}`;
+      document.getElementById('img-ascii').src = `/assets/ascii_portrait${s}.svg${q}`;
+      document.getElementById('img-info').src = `/assets/info_card${s}.svg${q}`;
+      document.getElementById('btn-anim').classList.toggle('active', mode === 'anim');
+      document.getElementById('btn-stat').classList.toggle('active', mode === 'stat');
+    }
+    function setTheme(theme) {
+      document.body.classList.toggle('light', theme === 'light');
+      document.getElementById('btn-dark').classList.toggle('active', theme === 'dark');
+      document.getElementById('btn-light').classList.toggle('active', theme === 'light');
+    }
+  </script>
+</body>
+</html>
