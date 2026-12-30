@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import json
 import py_compile
 import sys
+import tempfile
 import unittest
+from unittest.mock import MagicMock, patch
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
@@ -174,7 +177,87 @@ class TestProfileGenerator(unittest.TestCase):
         self.assertIn("python-version: '3.11'", wf)
         self.assertIn("requirements-ci.txt", wf)
         self.assertIn("contents: write", wf)
+        self.assertIn("cron: '17 2 * * *'", wf)
+        self.assertIn("cron: '43 14 * * *'", wf)
+        self.assertIn("GITHUB_TZ: Asia/Kolkata", wf)
+        self.assertIn("cancel-in-progress: false", wf)
+        self.assertIn("FAIL_ON_ERROR: '1'", wf)
         self.assertNotIn("GITHUB_TOKEN", wf)
+
+    def test_timezone_cookie_and_date_validation(self) -> None:
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.text = SAMPLE_GITHUB_HTML
+
+        with patch("fetch_contributions.requests.get", return_value=mock_resp) as mock_get:
+            result = fc.fetch_contributions(
+                username="SauravVenu",
+                tz="Asia/Kolkata",
+                max_retries=1,
+                retry_delay=0,
+                expected_date=date(2026, 12, 29),
+            )
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["timezone"], "Asia/Kolkata")
+            _, kwargs = mock_get.call_args
+            self.assertEqual(kwargs["cookies"], {"tz": "Asia/Kolkata"})
+
+    def test_incomplete_date_fails_validation_and_retries(self) -> None:
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.text = SAMPLE_GITHUB_HTML  # ends on 2026-12-29
+
+        with patch("fetch_contributions.requests.get", return_value=mock_resp) as mock_get:
+            result = fc.fetch_contributions(
+                username="SauravVenu",
+                tz="Asia/Kolkata",
+                max_retries=2,
+                retry_delay=0,
+                expected_date=date(2026, 12, 31),
+            )
+            self.assertEqual(result["status"], "unavailable")
+            self.assertIn("2026-12-31", result["error"])
+            self.assertEqual(mock_get.call_count, 2)
+
+    def test_transient_failure_recovers_on_retry(self) -> None:
+        fail_resp = MagicMock(status_code=503, text="")
+        ok_resp = MagicMock(status_code=200, text=SAMPLE_GITHUB_HTML)
+
+        with patch("fetch_contributions.requests.get", side_effect=[fail_resp, ok_resp]) as mock_get:
+            result = fc.fetch_contributions(
+                username="SauravVenu",
+                tz="Asia/Kolkata",
+                max_retries=3,
+                retry_delay=0,
+                expected_date=date(2026, 12, 29),
+            )
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(mock_get.call_count, 2)
+
+    def test_save_preserves_valid_data_and_skips_unchanged_writes(self) -> None:
+        valid = fc.parse_contributions_html(SAMPLE_GITHUB_HTML, username="SauravVenu")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "contributions.json"
+
+            # First write succeeds
+            written, code = fc.save_contributions(valid, out, preserve_existing=True)
+            self.assertTrue(written)
+            self.assertEqual(code, "updated")
+
+            # Identical data with different fetched_at skips write (prevents redundant commits)
+            same_data = dict(valid, fetched_at="2099-01-01T00:00:00+00:00")
+            written2, code2 = fc.save_contributions(same_data, out, preserve_existing=True)
+            self.assertFalse(written2)
+            self.assertEqual(code2, "unchanged")
+
+            # Failed fetch preserves existing valid data
+            failed = fc.make_unavailable_payload("SauravVenu", "HTTP 503")
+            written3, code3 = fc.save_contributions(failed, out, preserve_existing=True)
+            self.assertFalse(written3)
+            self.assertEqual(code3, "preserved_existing")
+            persisted = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["status"], "ok")
+            self.assertEqual(len(persisted["days"]), 5)
 
 
 if __name__ == "__main__":

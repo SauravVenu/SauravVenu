@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Fetch public GitHub contribution calendar WITHOUT a token.
 
-Fetches https://github.com/users/<username>/contributions using requests + BeautifulSoup,
-parses daily counts, intensity levels, streaks, best day, and monthly totals.
-Never fabricates data when unavailable.
+Features:
+- Configures GitHub's timezone cookie (`tz=Asia/Kolkata` by default).
+- Validates that the fetched calendar includes the current date in the configured timezone.
+- Controlled automatic retries with exponential backoff for transient errors / incomplete responses.
+- Preserves existing valid contribution data on failure (never overwrites with unavailable/incomplete data).
+- Skips rewriting `data/contributions.json` when meaningful contribution data has not changed,
+  preventing redundant commits.
 """
 
 from __future__ import annotations
@@ -12,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -20,12 +25,48 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+except ImportError:  # pragma: no cover
+    ZoneInfo = None  # type: ignore
+    ZoneInfoNotFoundError = Exception  # type: ignore
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_USERNAME = "SauravVenu"
+DEFAULT_TZ = "Asia/Kolkata"
 DEFAULT_OUTPUT = ROOT_DIR / "data" / "contributions.json"
 CONTRIB_URL_TEMPLATE = "https://github.com/users/{username}/contributions"
 
 COUNT_RE = re.compile(r"(\d[\d,]*)\s+contribution", re.IGNORECASE)
+IST_FALLBACK = timezone(timedelta(hours=5, minutes=30))
+
+
+def get_today_in_tz(tz_name: str = DEFAULT_TZ) -> date:
+    """Return today's calendar date in the given IANA timezone (with safe IST fallback)."""
+    if ZoneInfo is not None:
+        try:
+            return datetime.now(ZoneInfo(tz_name)).date()
+        except ZoneInfoNotFoundError:
+            pass
+    if tz_name == "Asia/Kolkata":
+        return datetime.now(IST_FALLBACK).date()
+    return datetime.now(timezone.utc).date()
+
+
+def has_expected_date(days: list[dict[str, Any]], expected: date) -> bool:
+    """Return True if the parsed days list includes the expected calendar date."""
+    target = expected.isoformat()
+    return any(str(item.get("date")) == target for item in days)
+
+
+def has_meaningful_change(existing: dict[str, Any], new_data: dict[str, Any]) -> bool:
+    """Compare meaningful contribution fields (ignoring `fetched_at`) to avoid redundant commits."""
+    if existing.get("status") != new_data.get("status"):
+        return True
+    for key in ("days", "total_contributions", "current_streak", "longest_streak", "best_day", "monthly_totals"):
+        if existing.get(key) != new_data.get(key):
+            return True
+    return False
 
 
 def _parse_tooltip_count(text: str) -> int:
@@ -49,7 +90,6 @@ def compute_metrics(days: list[dict[str, Any]], reference_date: date | None = No
             "monthly_totals": {},
         }
 
-    # Sort chronologically and deduplicate by date
     by_date: dict[date, dict[str, Any]] = {}
     for entry in days:
         try:
@@ -99,8 +139,6 @@ def compute_metrics(days: list[dict[str, Any]], reference_date: date | None = No
             running_streak = 0
         prev_date = d
 
-    # Current streak: walk backwards from reference_date (or latest date in calendar).
-    # Allow today to have 0 contributions if yesterday had > 0 (timezone/date boundary safe).
     latest = reference_date if reference_date is not None else sorted_dates[-1]
     if latest not in by_date:
         latest = sorted_dates[-1]
@@ -138,7 +176,6 @@ def parse_contributions_html(html: str, username: str = DEFAULT_USERNAME) -> dic
     if not cells:
         return make_unavailable_payload(username, "No contribution calendar cells found in HTML")
 
-    # Map tooltip `for` attribute -> tooltip text
     tooltips: dict[str, str] = {}
     for tip in soup.find_all("tool-tip"):
         target_id = tip.get("for")
@@ -170,7 +207,6 @@ def parse_contributions_html(html: str, username: str = DEFAULT_USERNAME) -> dic
         elif cell_id and cell_id in tooltips:
             count = _parse_tooltip_count(tooltips[cell_id])
         else:
-            # Fallback to sr-only text inside cell if present
             sr_text = cell.get_text(" ", strip=True)
             count = _parse_tooltip_count(sr_text)
 
@@ -209,51 +245,115 @@ def make_unavailable_payload(username: str, reason: str) -> dict[str, Any]:
     }
 
 
-def fetch_contributions(username: str = DEFAULT_USERNAME, timeout: int = 20) -> dict[str, Any]:
+def fetch_contributions(
+    username: str = DEFAULT_USERNAME,
+    timeout: int = 20,
+    tz: str = DEFAULT_TZ,
+    max_retries: int = 3,
+    retry_delay: float = 2.0,
+    expected_date: date | None = None,
+    require_expected_date: bool = True,
+) -> dict[str, Any]:
+    """Fetch public GitHub contributions with timezone cookie, date validation, and retries."""
     url = CONTRIB_URL_TEMPLATE.format(username=username)
     headers = {
         "User-Agent": f"{username}-profile-readme-bot/1.0 (+https://github.com/{username})",
         "Accept": "text/html,application/xhtml+xml",
     }
-    try:
-        resp = requests.get(url, headers=headers, timeout=timeout)
-    except requests.RequestException as exc:
-        return make_unavailable_payload(username, f"Network error: {exc}")
+    cookies = {"tz": tz}
+    target_date = expected_date if expected_date is not None else get_today_in_tz(tz)
 
-    if resp.status_code == 429:
-        return make_unavailable_payload(username, "GitHub rate limit (HTTP 429)")
-    if resp.status_code != 200:
-        return make_unavailable_payload(username, f"GitHub returned HTTP {resp.status_code}")
+    last_payload = make_unavailable_payload(username, "No fetch attempts executed")
 
-    return parse_contributions_html(resp.text, username=username)
+    for attempt in range(1, max(1, max_retries) + 1):
+        try:
+            resp = requests.get(url, headers=headers, cookies=cookies, timeout=timeout)
+        except requests.RequestException as exc:
+            last_payload = make_unavailable_payload(username, f"Network error (attempt {attempt}/{max_retries}): {exc}")
+        else:
+            if resp.status_code == 429:
+                last_payload = make_unavailable_payload(username, f"GitHub rate limit HTTP 429 (attempt {attempt}/{max_retries})")
+            elif resp.status_code != 200:
+                last_payload = make_unavailable_payload(
+                    username, f"GitHub returned HTTP {resp.status_code} (attempt {attempt}/{max_retries})"
+                )
+            else:
+                parsed = parse_contributions_html(resp.text, username=username)
+                if parsed["status"] == "ok":
+                    if not require_expected_date or has_expected_date(parsed["days"], target_date):
+                        parsed["timezone"] = tz
+                        return parsed
+                    last_payload = make_unavailable_payload(
+                        username,
+                        f"Incomplete calendar: expected date {target_date.isoformat()} ({tz}) not present "
+                        f"(latest: {parsed['days'][-1]['date']})",
+                    )
+                else:
+                    last_payload = parsed
+
+        if attempt < max_retries and retry_delay > 0:
+            time.sleep(retry_delay * (2 ** (attempt - 1)))
+
+    return last_payload
+
+
+def save_contributions(
+    data: dict[str, Any],
+    output_path: Path,
+    preserve_existing: bool = True,
+) -> tuple[bool, str]:
+    """Write contribution JSON safely.
+
+    Returns (written: bool, reason: str).
+    - Never overwrites valid existing data with an unavailable/incomplete payload when preserve_existing=True.
+    - Skips writing when meaningful contribution data is unchanged.
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    existing: dict[str, Any] | None = None
+    if output_path.exists():
+        try:
+            existing = json.loads(output_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing = None
+
+    if data.get("status") != "ok":
+        if preserve_existing and existing and existing.get("status") == "ok" and existing.get("days"):
+            return False, "preserved_existing"
+        output_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        return True, "wrote_unavailable"
+
+    if existing and existing.get("status") == "ok" and not has_meaningful_change(existing, data):
+        return False, "unchanged"
+
+    output_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return True, "updated"
 
 
 def main() -> int:
     username = os.environ.get("GITHUB_USERNAME", DEFAULT_USERNAME)
+    tz = os.environ.get("GITHUB_TZ", DEFAULT_TZ)
     output_path = Path(os.environ.get("CONTRIBUTIONS_OUT", str(DEFAULT_OUTPUT)))
-    preserve_existing = os.environ.get("PRESERVE_EXISTING", "0") == "1"
+    preserve_existing = os.environ.get("PRESERVE_EXISTING", "1") == "1"
+    fail_on_error = os.environ.get("FAIL_ON_ERROR", "0") == "1"
+    max_retries = int(os.environ.get("MAX_RETRIES", "3"))
 
-    data = fetch_contributions(username=username)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    data = fetch_contributions(username=username, tz=tz, max_retries=max_retries)
+    written, status_code = save_contributions(data, output_path, preserve_existing=preserve_existing)
 
     if data["status"] != "ok":
-        print(f"[fetch_contributions] WARNING: {data['error']}", file=sys.stderr)
-        if preserve_existing and output_path.exists():
-            try:
-                existing = json.loads(output_path.read_text(encoding="utf-8"))
-                if existing.get("status") == "ok" and existing.get("days"):
-                    print("[fetch_contributions] Preserving existing valid contribution data.")
-                    return 0
-            except Exception:
-                pass
-        output_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"::error::[fetch_contributions] {data['error']}", file=sys.stderr)
+        if status_code == "preserved_existing":
+            print("::warning::[fetch_contributions] Preserved existing valid contribution data.")
+        return 1 if fail_on_error else 0
+
+    if not written and status_code == "unchanged":
+        print(f"[fetch_contributions] No meaningful contribution changes for {username} ({tz}); skipping write.")
         return 0
 
-    output_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(
-        f"[fetch_contributions] Fetched {len(data['days'])} days "
-        f"({data['total_contributions']} total contributions, "
-        f"current streak {data['current_streak']}d, longest {data['longest_streak']}d) -> {output_path}"
+        f"[fetch_contributions] Updated {len(data['days'])} days ({tz}) — "
+        f"{data['total_contributions']} total, streak {data['current_streak']}d, "
+        f"longest {data['longest_streak']}d -> {output_path}"
     )
     return 0
 

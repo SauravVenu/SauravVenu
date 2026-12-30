@@ -2,7 +2,8 @@ name: Update Contribution Heatmap
 
 on:
   schedule:
-    - cron: '0 2 * * *'
+    - cron: '17 2 * * *'   # 02:17 UTC / 07:47 IST (off-peak morning run)
+    - cron: '43 14 * * *'  # 14:43 UTC / 20:13 IST (off-peak evening fallback)
   workflow_dispatch:
 
 permissions:
@@ -10,7 +11,7 @@ permissions:
 
 concurrency:
   group: update-contribution-heatmap
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update-contributions:
@@ -30,10 +31,13 @@ jobs:
       - name: Install contribution dependencies only
         run: pip install -r requirements-ci.txt
 
-      - name: Fetch public GitHub contributions (no token required)
+      - name: Fetch public GitHub contributions (Asia/Kolkata, with retries)
         env:
           GITHUB_USERNAME: SauravVenu
+          GITHUB_TZ: Asia/Kolkata
           PRESERVE_EXISTING: '1'
+          FAIL_ON_ERROR: '1'
+          MAX_RETRIES: '3'
         run: python scripts/fetch_contributions.py
 
       - name: Render animated and static contribution heatmap SVGs
@@ -43,14 +47,23 @@ jobs:
         run: |
           python -c "import xml.etree.ElementTree as ET; ET.parse('assets/contributions.svg'); ET.parse('assets/contributions_static.svg'); print('Contribution SVGs valid.')"
 
-      - name: Commit updated contribution data and SVGs if changed
+      - name: Commit and push updated contribution data and SVGs if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/contributions.json assets/contributions.svg assets/contributions_static.svg
           if git diff --cached --quiet; then
-            echo "No contribution changes to commit."
+            echo "No meaningful contribution changes to commit."
+            echo "No meaningful contribution changes detected." >> "$GITHUB_STEP_SUMMARY"
           else
             git commit -m "chore(contributions): update daily contribution heatmap [skip ci]"
             git push
+            echo "Updated and pushed contribution heatmap." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Report persistent failure in workflow summary
+        if: failure()
+        run: |
+          echo "::error::Automatic contribution heatmap update failed. Existing valid data was preserved."
+          echo "### Contribution Update Failed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Check the fetch step logs above. Existing valid \`data/contributions.json\` was preserved." >> "$GITHUB_STEP_SUMMARY"
