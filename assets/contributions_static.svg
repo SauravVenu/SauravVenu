@@ -421,8 +421,9 @@
   <rect x="826" y="75" width="12" height="12" rx="2.5" fill="#006d32"><title>2026-12-28: 8 contributions</title></rect>
   <rect x="826" y="90" width="12" height="12" rx="2.5" fill="#0e4429"><title>2026-12-29: 4 contributions</title></rect>
   <rect x="826" y="105" width="12" height="12" rx="2.5" fill="#161b22"><title>2026-12-30: 0 contributions</title></rect>
+  <rect x="826" y="120" width="12" height="12" rx="2.5" fill="#161b22"><title>2026-12-31: 0 contributions</title></rect>
   <text x="46" y="188" class="footer-total">553 contributions in the last year</text>
-  <text x="296" y="188" class="footer-meta">Current streak: 17d · Longest: 98d · Best: 29 (2026-12-22)</text>
+  <text x="296" y="188" class="footer-meta">Current streak: 0d · Longest: 98d · Best: 29 (2026-12-22)</text>
   <text x="692" y="188" class="axis">Less</text>
   <rect x="726" y="178" width="12" height="12" rx="2.5" fill="#161b22"/>
   <rect x="742" y="178" width="12" height="12" rx="2.5" fill="#0e4429"/>
